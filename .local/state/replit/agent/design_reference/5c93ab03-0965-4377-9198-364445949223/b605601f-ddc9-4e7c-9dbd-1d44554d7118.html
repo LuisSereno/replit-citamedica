@@ -1,0 +1,739 @@
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MediCitas - Sistema de Citas Médicas</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+    tailwind.config = {
+        theme: {
+            extend: {
+                borderRadius: {
+                    lg: "var(--radius)",
+                    md: "calc(var(--radius) - 2px)",
+                    sm: "calc(var(--radius) - 4px)",
+                },
+                colors: {
+                    background: "var(--background)",
+                    foreground: "var(--foreground)",
+                    card: {
+                        DEFAULT: "var(--card)",
+                        foreground: "var(--card-foreground)",
+                    },
+                    primary: {
+                        DEFAULT: "var(--primary)",
+                        foreground: "var(--primary-foreground)",
+                    },
+                    secondary: {
+                        DEFAULT: "var(--secondary)",
+                        foreground: "var(--secondary-foreground)",
+                    },
+                    muted: {
+                        DEFAULT: "var(--muted)",
+                        foreground: "var(--muted-foreground)",
+                    },
+                    accent: {
+                        DEFAULT: "var(--accent)",
+                        foreground: "var(--accent-foreground)",
+                    },
+                    destructive: {
+                        DEFAULT: "var(--destructive)",
+                        foreground: "var(--destructive-foreground)",
+                    },
+                    border: "var(--border)",
+                    input: "var(--input)",
+                    ring: "var(--ring)",
+                },
+                fontFamily: {
+                    sans: ["var(--font-sans)"],
+                }
+            },
+        }
+    };
+    </script>
+    <style>
+        :root {
+            --background: hsl(210 40% 98%);
+            --foreground: hsl(222.2 84% 4.9%);
+            --card: hsl(0 0% 100%);
+            --card-foreground: hsl(222.2 84% 4.9%);
+            --primary: hsl(207 90% 54%);
+            --primary-foreground: hsl(210 40% 98%);
+            --secondary: hsl(177 70% 41%);
+            --secondary-foreground: hsl(210 40% 98%);
+            --muted: hsl(210 40% 96%);
+            --muted-foreground: hsl(215.4 16.3% 46.9%);
+            --accent: hsl(210 40% 96%);
+            --accent-foreground: hsl(222.2 47.4% 11.2%);
+            --destructive: hsl(0 84.2% 60.2%);
+            --destructive-foreground: hsl(210 40% 98%);
+            --border: hsl(214.3 31.8% 91.4%);
+            --input: hsl(214.3 31.8% 91.4%);
+            --ring: hsl(207 90% 54%);
+            --radius: 0.5rem;
+            --font-sans: 'Inter', system-ui, -apple-system, sans-serif;
+        }
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap');
+    </style>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body class="bg-background text-foreground font-sans">
+    <!-- @COMPONENT: AppLayout -->
+    <div class="min-h-screen flex">
+        <!-- @COMPONENT: Sidebar Navigation -->
+        <aside class="w-64 bg-card border-r border-border hidden lg:flex flex-col">
+            <div class="p-6 border-b border-border">
+                <div class="flex items-center space-x-3">
+                    <div class="w-10 h-10 bg-primary rounded-lg flex items-center justify-center">
+                        <i class="fas fa-user-md text-primary-foreground text-lg"></i>
+                    </div>
+                    <div>
+                        <h1 class="text-xl font-bold text-foreground">MediCitas</h1>
+                        <p class="text-sm text-muted-foreground">Sistema Médico</p>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- @STATE: activeRole:string = 'patient' -->
+            <!-- Role Selector -->
+            <div class="p-4 border-b border-border">
+                <label class="text-sm font-medium text-muted-foreground mb-2 block">Vista actual:</label>
+                <select class="w-full p-2 border border-input rounded-md bg-background text-foreground text-sm" data-event="change:switchRole">
+                    <option value="patient">Paciente</option>
+                    <option value="admin">Administrador</option>
+                    <option value="doctor">Médico</option>
+                </select>
+            </div>
+
+            <!-- Navigation Menu -->
+            <nav class="flex-1 p-4">
+                <!-- Patient Navigation -->
+                <div data-role="patient" class="space-y-2">
+                    <a href="#" class="flex items-center space-x-3 p-3 rounded-lg bg-accent text-accent-foreground">
+                        <i class="fas fa-calendar-check text-primary"></i>
+                        <span class="font-medium">Mi Cita</span>
+                    </a>
+                    <a href="#" class="flex items-center space-x-3 p-3 rounded-lg hover:bg-accent text-muted-foreground hover:text-accent-foreground transition-colors">
+                        <i class="fas fa-clock"></i>
+                        <span>Historial</span>
+                    </a>
+                    <a href="#" class="flex items-center space-x-3 p-3 rounded-lg hover:bg-accent text-muted-foreground hover:text-accent-foreground transition-colors">
+                        <i class="fas fa-user"></i>
+                        <span>Mi Perfil</span>
+                    </a>
+                </div>
+
+                <!-- Admin Navigation (hidden by default) -->
+                <div data-role="admin" class="space-y-2 hidden">
+                    <a href="#" class="flex items-center space-x-3 p-3 rounded-lg bg-accent text-accent-foreground">
+                        <i class="fas fa-calendar-plus text-primary"></i>
+                        <span class="font-medium">Crear Citas</span>
+                    </a>
+                    <a href="#" class="flex items-center space-x-3 p-3 rounded-lg hover:bg-accent text-muted-foreground hover:text-accent-foreground transition-colors">
+                        <i class="fas fa-list"></i>
+                        <span>Gestionar Citas</span>
+                    </a>
+                    <a href="#" class="flex items-center space-x-3 p-3 rounded-lg hover:bg-accent text-muted-foreground hover:text-accent-foreground transition-colors">
+                        <i class="fas fa-users"></i>
+                        <span>Pacientes</span>
+                    </a>
+                    <a href="#" class="flex items-center space-x-3 p-3 rounded-lg hover:bg-accent text-muted-foreground hover:text-accent-foreground transition-colors">
+                        <i class="fas fa-chart-bar"></i>
+                        <span>Reportes</span>
+                    </a>
+                </div>
+
+                <!-- Doctor Navigation (hidden by default) -->
+                <div data-role="doctor" class="space-y-2 hidden">
+                    <a href="#" class="flex items-center space-x-3 p-3 rounded-lg bg-accent text-accent-foreground">
+                        <i class="fas fa-clipboard-list text-primary"></i>
+                        <span class="font-medium">Cola de Citas</span>
+                    </a>
+                    <a href="#" class="flex items-center space-x-3 p-3 rounded-lg hover:bg-accent text-muted-foreground hover:text-accent-foreground transition-colors">
+                        <i class="fas fa-calendar-alt"></i>
+                        <span>Mi Agenda</span>
+                    </a>
+                    <a href="#" class="flex items-center space-x-3 p-3 rounded-lg hover:bg-accent text-muted-foreground hover:text-accent-foreground transition-colors">
+                        <i class="fas fa-user-injured"></i>
+                        <span>Pacientes</span>
+                    </a>
+                </div>
+            </nav>
+
+            <!-- User Info -->
+            <div class="p-4 border-t border-border">
+                <div class="flex items-center space-x-3">
+                    <div class="w-8 h-8 bg-primary rounded-full flex items-center justify-center">
+                        <span class="text-primary-foreground text-sm font-medium" data-bind="user.initials">JD</span>
+                    </div>
+                    <div class="flex-1 min-w-0">
+                        <p class="text-sm font-medium text-foreground truncate" data-bind="user.name">Dr. Juan Pérez</p>
+                        <p class="text-xs text-muted-foreground truncate" data-bind="user.role">Médico General</p>
+                    </div>
+                    <button class="text-muted-foreground hover:text-foreground" data-event="click:logout">
+                        <i class="fas fa-sign-out-alt"></i>
+                    </button>
+                </div>
+            </div>
+        </aside>
+        <!-- @END_COMPONENT: Sidebar Navigation -->
+
+        <!-- Main Content -->
+        <div class="flex-1 flex flex-col min-w-0">
+            <!-- @COMPONENT: TopBar -->
+            <header class="bg-card border-b border-border p-4 lg:px-6">
+                <div class="flex items-center justify-between">
+                    <div class="flex items-center space-x-4">
+                        <button class="lg:hidden text-muted-foreground hover:text-foreground" data-event="click:toggleSidebar">
+                            <i class="fas fa-bars text-xl"></i>
+                        </button>
+                        <div>
+                            <h2 class="text-xl font-semibold text-foreground">Panel de Paciente</h2>
+                            <p class="text-sm text-muted-foreground">Consulta el estado de tu cita médica</p>
+                        </div>
+                    </div>
+                    
+                    <!-- Notifications -->
+                    <div class="flex items-center space-x-4">
+                        <button class="relative p-2 text-muted-foreground hover:text-foreground" data-event="click:showNotifications">
+                            <i class="fas fa-bell text-lg"></i>
+                            <span class="absolute -top-1 -right-1 w-5 h-5 bg-destructive text-destructive-foreground text-xs font-medium rounded-full flex items-center justify-center">2</span>
+                        </button>
+                        
+                        <!-- Current Time -->
+                        <div class="hidden sm:block text-right">
+                            <p class="text-sm font-medium text-foreground" data-bind="currentTime">14:25</p>
+                            <p class="text-xs text-muted-foreground">Hora actual</p>
+                        </div>
+                    </div>
+                </div>
+            </header>
+            <!-- @END_COMPONENT: TopBar -->
+
+            <!-- @COMPONENT: MainContent -->
+            <main class="flex-1 p-4 lg:p-6 bg-muted/30">
+                <!-- Patient View -->
+                <div data-role-view="patient" class="space-y-6">
+                    <!-- Current Appointment Card -->
+                    <div class="bg-card rounded-lg border border-border p-6 shadow-sm">
+                        <div class="flex items-start justify-between mb-4">
+                            <div>
+                                <h3 class="text-lg font-semibold text-foreground mb-1">Tu Próxima Cita</h3>
+                                <p class="text-sm text-muted-foreground">Consulta General - Dr. María González</p>
+                            </div>
+                            <span class="inline-flex items-center px-3 py-1 rounded-full text-xs font-medium bg-green-100 text-green-800">
+                                <i class="fas fa-check-circle mr-1"></i>
+                                Confirmada
+                            </span>
+                        </div>
+
+                        <div class="grid grid-cols-1 md:grid-cols-3 gap-4 mb-6">
+                            <div class="bg-accent/50 rounded-lg p-4">
+                                <div class="flex items-center space-x-3">
+                                    <div class="w-10 h-10 bg-primary rounded-lg flex items-center justify-center">
+                                        <i class="fas fa-calendar text-primary-foreground"></i>
+                                    </div>
+                                    <div>
+                                        <p class="text-sm text-muted-foreground">Fecha y Hora</p>
+                                        <p class="font-semibold text-foreground" data-bind="appointment.datetime">Hoy, 15:30</p>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="bg-accent/50 rounded-lg p-4">
+                                <div class="flex items-center space-x-3">
+                                    <div class="w-10 h-10 bg-secondary rounded-lg flex items-center justify-center">
+                                        <i class="fas fa-users text-secondary-foreground"></i>
+                                    </div>
+                                    <div>
+                                        <p class="text-sm text-muted-foreground">Tu posición</p>
+                                        <p class="font-semibold text-foreground" data-bind="appointment.queuePosition">3º en cola</p>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="bg-accent/50 rounded-lg p-4">
+                                <div class="flex items-center space-x-3">
+                                    <div class="w-10 h-10 bg-amber-500 rounded-lg flex items-center justify-center">
+                                        <i class="fas fa-clock text-white"></i>
+                                    </div>
+                                    <div>
+                                        <p class="text-sm text-muted-foreground">Tiempo estimado</p>
+                                        <p class="font-semibold text-foreground" data-bind="appointment.estimatedWait">~45 min</p>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Queue Progress -->
+                        <div class="space-y-3">
+                            <div class="flex items-center justify-between">
+                                <h4 class="font-medium text-foreground">Estado de la cola</h4>
+                                <span class="text-sm text-muted-foreground">Actualizado hace 2 min</span>
+                            </div>
+                            
+                            <div class="relative">
+                                <div class="flex items-center space-x-2 mb-2">
+                                    <div class="w-4 h-4 rounded-full bg-green-500"></div>
+                                    <span class="text-sm font-medium text-foreground">Paciente actual</span>
+                                    <span class="text-xs text-muted-foreground">(CIP: ****1234)</span>
+                                </div>
+                                
+                                <!-- @MAP: queueItems.map(item => ( -->
+                                <div class="flex items-center space-x-2 mb-2">
+                                    <div class="w-4 h-4 rounded-full bg-amber-400"></div>
+                                    <span class="text-sm text-muted-foreground">Siguiente paciente</span>
+                                    <span class="text-xs text-muted-foreground">(CIP: ****5678)</span>
+                                </div>
+                                
+                                <div class="flex items-center space-x-2 mb-2">
+                                    <div class="w-4 h-4 rounded-full bg-amber-400"></div>
+                                    <span class="text-sm text-muted-foreground">2º en cola</span>
+                                    <span class="text-xs text-muted-foreground">(CIP: ****9012)</span>
+                                </div>
+                                
+                                <div class="flex items-center space-x-2 mb-2 p-2 bg-primary/10 rounded-lg border-l-4 border-primary">
+                                    <div class="w-4 h-4 rounded-full bg-primary"></div>
+                                    <span class="text-sm font-medium text-primary">Tu turno (CIP: ****3456)</span>
+                                    <i class="fas fa-arrow-left text-primary ml-auto"></i>
+                                </div>
+                                <!-- @END_MAP )) -->
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Notifications Panel -->
+                    <div class="bg-card rounded-lg border border-border p-6 shadow-sm">
+                        <h3 class="text-lg font-semibold text-foreground mb-4">Notificaciones Recientes</h3>
+                        
+                        <div class="space-y-3">
+                            <!-- @MAP: notifications.map(notification => ( -->
+                            <div class="flex items-start space-x-3 p-3 bg-blue-50 border border-blue-200 rounded-lg">
+                                <div class="w-8 h-8 bg-blue-500 rounded-full flex items-center justify-center flex-shrink-0">
+                                    <i class="fas fa-info text-white text-sm"></i>
+                                </div>
+                                <div class="flex-1">
+                                    <p class="text-sm font-medium text-blue-900">Cola actualizada</p>
+                                    <p class="text-xs text-blue-700 mt-1">Tu posición ha cambiado. Ahora eres el 3º en cola.</p>
+                                    <span class="text-xs text-blue-600 mt-1 block">Hace 2 minutos</span>
+                                </div>
+                            </div>
+
+                            <div class="flex items-start space-x-3 p-3 bg-amber-50 border border-amber-200 rounded-lg">
+                                <div class="w-8 h-8 bg-amber-500 rounded-full flex items-center justify-center flex-shrink-0">
+                                    <i class="fas fa-exclamation-triangle text-white text-sm"></i>
+                                </div>
+                                <div class="flex-1">
+                                    <p class="text-sm font-medium text-amber-900">Retraso detectado</p>
+                                    <p class="text-xs text-amber-700 mt-1">Se detecta un retraso de 15 minutos en la consulta.</p>
+                                    <span class="text-xs text-amber-600 mt-1 block">Hace 8 minutos</span>
+                                </div>
+                            </div>
+                            <!-- @END_MAP )) -->
+                        </div>
+                    </div>
+
+                    <!-- Quick Actions -->
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                        <button class="bg-card border border-border rounded-lg p-4 text-left hover:bg-accent transition-colors" data-event="click:rescheduleAppointment">
+                            <div class="flex items-center space-x-3">
+                                <div class="w-10 h-10 bg-amber-100 rounded-lg flex items-center justify-center">
+                                    <i class="fas fa-calendar-alt text-amber-600"></i>
+                                </div>
+                                <div>
+                                    <h4 class="font-medium text-foreground">Reprogramar Cita</h4>
+                                    <p class="text-sm text-muted-foreground">Cambiar fecha u hora</p>
+                                </div>
+                            </div>
+                        </button>
+
+                        <button class="bg-card border border-border rounded-lg p-4 text-left hover:bg-accent transition-colors" data-event="click:cancelAppointment">
+                            <div class="flex items-center space-x-3">
+                                <div class="w-10 h-10 bg-red-100 rounded-lg flex items-center justify-center">
+                                    <i class="fas fa-times text-red-600"></i>
+                                </div>
+                                <div>
+                                    <h4 class="font-medium text-foreground">Cancelar Cita</h4>
+                                    <p class="text-sm text-muted-foreground">Anular cita médica</p>
+                                </div>
+                            </div>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Admin View (Hidden by default) -->
+                <div data-role-view="admin" class="space-y-6 hidden">
+                    <!-- Create Appointment Form -->
+                    <div class="bg-card rounded-lg border border-border p-6 shadow-sm">
+                        <h3 class="text-lg font-semibold text-foreground mb-4">Crear Nueva Cita</h3>
+                        
+                        <form class="space-y-4" data-event="submit:createAppointment">
+                            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                                <div>
+                                    <label class="block text-sm font-medium text-foreground mb-2">CIP/CIPA del Paciente</label>
+                                    <input type="text" class="w-full p-3 border border-input rounded-lg bg-background text-foreground placeholder:text-muted-foreground" placeholder="Ej: 123456789" required>
+                                </div>
+                                
+                                <div>
+                                    <label class="block text-sm font-medium text-foreground mb-2">Primer Apellido</label>
+                                    <input type="text" class="w-full p-3 border border-input rounded-lg bg-background text-foreground placeholder:text-muted-foreground" placeholder="Ej: García" required>
+                                </div>
+                                
+                                <div>
+                                    <label class="block text-sm font-medium text-foreground mb-2">Fecha</label>
+                                    <input type="date" class="w-full p-3 border border-input rounded-lg bg-background text-foreground" required>
+                                </div>
+                                
+                                <div>
+                                    <label class="block text-sm font-medium text-foreground mb-2">Hora</label>
+                                    <input type="time" class="w-full p-3 border border-input rounded-lg bg-background text-foreground" required>
+                                </div>
+                                
+                                <div>
+                                    <label class="block text-sm font-medium text-foreground mb-2">Médico</label>
+                                    <select class="w-full p-3 border border-input rounded-lg bg-background text-foreground" required>
+                                        <option value="">Seleccionar médico...</option>
+                                        <option value="1">Dr. María González - Medicina General</option>
+                                        <option value="2">Dr. Carlos Ruiz - Cardiología</option>
+                                        <option value="3">Dra. Ana López - Pediatría</option>
+                                    </select>
+                                </div>
+                                
+                                <div>
+                                    <label class="block text-sm font-medium text-foreground mb-2">Tipo de Consulta</label>
+                                    <select class="w-full p-3 border border-input rounded-lg bg-background text-foreground" required>
+                                        <option value="">Seleccionar tipo...</option>
+                                        <option value="general">Consulta General</option>
+                                        <option value="followup">Seguimiento</option>
+                                        <option value="urgent">Urgente</option>
+                                    </select>
+                                </div>
+                            </div>
+                            
+                            <div>
+                                <label class="block text-sm font-medium text-foreground mb-2">Notas Adicionales</label>
+                                <textarea class="w-full p-3 border border-input rounded-lg bg-background text-foreground placeholder:text-muted-foreground" rows="3" placeholder="Información adicional sobre la cita..."></textarea>
+                            </div>
+                            
+                            <div class="flex justify-end space-x-3">
+                                <button type="button" class="px-4 py-2 border border-input rounded-lg text-muted-foreground hover:bg-accent transition-colors">Cancelar</button>
+                                <button type="submit" class="px-4 py-2 bg-primary text-primary-foreground rounded-lg hover:bg-primary/90 transition-colors">Crear Cita</button>
+                            </div>
+                        </form>
+                    </div>
+
+                    <!-- Today's Appointments -->
+                    <div class="bg-card rounded-lg border border-border p-6 shadow-sm">
+                        <div class="flex items-center justify-between mb-4">
+                            <h3 class="text-lg font-semibold text-foreground">Citas de Hoy</h3>
+                            <span class="text-sm text-muted-foreground">23 de Noviembre, 2024</span>
+                        </div>
+                        
+                        <div class="overflow-x-auto">
+                            <table class="w-full">
+                                <thead>
+                                    <tr class="border-b border-border">
+                                        <th class="text-left py-3 px-2 text-sm font-medium text-muted-foreground">Hora</th>
+                                        <th class="text-left py-3 px-2 text-sm font-medium text-muted-foreground">Paciente</th>
+                                        <th class="text-left py-3 px-2 text-sm font-medium text-muted-foreground">Médico</th>
+                                        <th class="text-left py-3 px-2 text-sm font-medium text-muted-foreground">Estado</th>
+                                        <th class="text-left py-3 px-2 text-sm font-medium text-muted-foreground">Acciones</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <!-- @MAP: todayAppointments.map(appointment => ( -->
+                                    <tr class="border-b border-border">
+                                        <td class="py-3 px-2 text-sm text-foreground font-medium">09:00</td>
+                                        <td class="py-3 px-2 text-sm text-foreground">Juan Pérez (****1234)</td>
+                                        <td class="py-3 px-2 text-sm text-foreground">Dr. María González</td>
+                                        <td class="py-3 px-2">
+                                            <span class="inline-flex items-center px-2 py-1 rounded-full text-xs font-medium bg-green-100 text-green-800">Completada</span>
+                                        </td>
+                                        <td class="py-3 px-2">
+                                            <button class="text-muted-foreground hover:text-foreground" data-event="click:editAppointment">
+                                                <i class="fas fa-edit"></i>
+                                            </button>
+                                        </td>
+                                    </tr>
+                                    
+                                    <tr class="border-b border-border">
+                                        <td class="py-3 px-2 text-sm text-foreground font-medium">10:30</td>
+                                        <td class="py-3 px-2 text-sm text-foreground">Ana García (****5678)</td>
+                                        <td class="py-3 px-2 text-sm text-foreground">Dr. María González</td>
+                                        <td class="py-3 px-2">
+                                            <span class="inline-flex items-center px-2 py-1 rounded-full text-xs font-medium bg-blue-100 text-blue-800">En curso</span>
+                                        </td>
+                                        <td class="py-3 px-2">
+                                            <button class="text-muted-foreground hover:text-foreground" data-event="click:editAppointment">
+                                                <i class="fas fa-edit"></i>
+                                            </button>
+                                        </td>
+                                    </tr>
+                                    
+                                    <tr class="border-b border-border">
+                                        <td class="py-3 px-2 text-sm text-foreground font-medium">15:30</td>
+                                        <td class="py-3 px-2 text-sm text-foreground">Carlos López (****3456)</td>
+                                        <td class="py-3 px-2 text-sm text-foreground">Dr. María González</td>
+                                        <td class="py-3 px-2">
+                                            <span class="inline-flex items-center px-2 py-1 rounded-full text-xs font-medium bg-amber-100 text-amber-800">Programada</span>
+                                        </td>
+                                        <td class="py-3 px-2">
+                                            <button class="text-muted-foreground hover:text-foreground" data-event="click:editAppointment">
+                                                <i class="fas fa-edit"></i>
+                                            </button>
+                                        </td>
+                                    </tr>
+                                    <!-- @END_MAP )) -->
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Doctor View (Hidden by default) -->
+                <div data-role-view="doctor" class="space-y-6 hidden">
+                    <!-- Current Patient -->
+                    <div class="bg-card rounded-lg border border-border p-6 shadow-sm">
+                        <div class="flex items-center justify-between mb-4">
+                            <h3 class="text-lg font-semibold text-foreground">Paciente Actual</h3>
+                            <span class="text-sm text-muted-foreground">Consulta iniciada: 14:25</span>
+                        </div>
+                        
+                        <div class="bg-primary/10 border border-primary/20 rounded-lg p-4 mb-4">
+                            <div class="flex items-center justify-between">
+                                <div>
+                                    <h4 class="font-semibold text-foreground">Ana García Martín</h4>
+                                    <p class="text-sm text-muted-foreground">CIP: ****5678 | Hora programada: 14:30</p>
+                                    <p class="text-sm text-muted-foreground">Tipo: Consulta General</p>
+                                </div>
+                                <div class="text-right">
+                                    <p class="text-sm font-medium text-foreground">Tiempo transcurrido</p>
+                                    <p class="text-2xl font-bold text-primary" data-bind="currentPatient.elapsed">12:35</p>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="flex space-x-3">
+                            <button class="flex-1 bg-green-600 text-white py-3 px-4 rounded-lg hover:bg-green-700 transition-colors" data-event="click:completeConsultation">
+                                <i class="fas fa-check mr-2"></i>
+                                Finalizar Consulta
+                            </button>
+                            <button class="bg-amber-600 text-white py-3 px-4 rounded-lg hover:bg-amber-700 transition-colors" data-event="click:pauseConsultation">
+                                <i class="fas fa-pause mr-2"></i>
+                                Pausar
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Queue Management -->
+                    <div class="bg-card rounded-lg border border-border p-6 shadow-sm">
+                        <div class="flex items-center justify-between mb-4">
+                            <h3 class="text-lg font-semibold text-foreground">Cola de Espera</h3>
+                            <button class="text-sm text-primary hover:text-primary/80" data-event="click:refreshQueue">
+                                <i class="fas fa-sync-alt mr-1"></i>
+                                Actualizar
+                            </button>
+                        </div>
+                        
+                        <div class="space-y-3">
+                            <!-- @MAP: waitingQueue.map(patient => ( -->
+                            <div class="flex items-center justify-between p-4 bg-accent/50 rounded-lg border border-border">
+                                <div class="flex items-center space-x-4">
+                                    <div class="w-8 h-8 bg-primary rounded-full flex items-center justify-center text-primary-foreground font-semibold text-sm">
+                                        1
+                                    </div>
+                                    <div>
+                                        <h4 class="font-medium text-foreground">Carlos López Ruiz</h4>
+                                        <p class="text-sm text-muted-foreground">CIP: ****3456 | Hora: 15:30 | Tipo: Seguimiento</p>
+                                    </div>
+                                </div>
+                                <div class="flex items-center space-x-2">
+                                    <span class="text-sm text-muted-foreground">Esperando: 15 min</span>
+                                    <button class="bg-primary text-primary-foreground px-3 py-1 rounded text-sm hover:bg-primary/90" data-event="click:callNextPatient">
+                                        <i class="fas fa-bell mr-1"></i>
+                                        Llamar
+                                    </button>
+                                </div>
+                            </div>
+                            
+                            <div class="flex items-center justify-between p-4 bg-accent/30 rounded-lg border border-border">
+                                <div class="flex items-center space-x-4">
+                                    <div class="w-8 h-8 bg-muted rounded-full flex items-center justify-center text-muted-foreground font-semibold text-sm">
+                                        2
+                                    </div>
+                                    <div>
+                                        <h4 class="font-medium text-foreground">María Santos Díaz</h4>
+                                        <p class="text-sm text-muted-foreground">CIP: ****7890 | Hora: 16:00 | Tipo: Consulta General</p>
+                                    </div>
+                                </div>
+                                <div class="flex items-center space-x-2">
+                                    <span class="text-sm text-muted-foreground">Esperando: 35 min</span>
+                                    <button class="bg-muted text-muted-foreground px-3 py-1 rounded text-sm" disabled>
+                                        Esperar turno
+                                    </button>
+                                </div>
+                            </div>
+                            
+                            <div class="flex items-center justify-between p-4 bg-accent/30 rounded-lg border border-border">
+                                <div class="flex items-center space-x-4">
+                                    <div class="w-8 h-8 bg-muted rounded-full flex items-center justify-center text-muted-foreground font-semibold text-sm">
+                                        3
+                                    </div>
+                                    <div>
+                                        <h4 class="font-medium text-foreground">Pedro Hernández Gil</h4>
+                                        <p class="text-sm text-muted-foreground">CIP: ****4567 | Hora: 16:30 | Tipo: Urgente</p>
+                                    </div>
+                                </div>
+                                <div class="flex items-center space-x-2">
+                                    <span class="text-sm text-amber-600 font-medium">
+                                        <i class="fas fa-exclamation-triangle mr-1"></i>
+                                        Urgente
+                                    </span>
+                                    <button class="bg-muted text-muted-foreground px-3 py-1 rounded text-sm" disabled>
+                                        Esperar turno
+                                    </button>
+                                </div>
+                            </div>
+                            <!-- @END_MAP )) -->
+                        </div>
+                    </div>
+
+                    <!-- Daily Stats -->
+                    <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                        <div class="bg-card rounded-lg border border-border p-4">
+                            <div class="flex items-center space-x-3">
+                                <div class="w-10 h-10 bg-green-100 rounded-lg flex items-center justify-center">
+                                    <i class="fas fa-check text-green-600"></i>
+                                </div>
+                                <div>
+                                    <p class="text-sm text-muted-foreground">Atendidos hoy</p>
+                                    <p class="text-2xl font-bold text-foreground" data-bind="stats.completed">8</p>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="bg-card rounded-lg border border-border p-4">
+                            <div class="flex items-center space-x-3">
+                                <div class="w-10 h-10 bg-amber-100 rounded-lg flex items-center justify-center">
+                                    <i class="fas fa-clock text-amber-600"></i>
+                                </div>
+                                <div>
+                                    <p class="text-sm text-muted-foreground">En espera</p>
+                                    <p class="text-2xl font-bold text-foreground" data-bind="stats.waiting">3</p>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="bg-card rounded-lg border border-border p-4">
+                            <div class="flex items-center space-x-3">
+                                <div class="w-10 h-10 bg-blue-100 rounded-lg flex items-center justify-center">
+                                    <i class="fas fa-chart-line text-blue-600"></i>
+                                </div>
+                                <div>
+                                    <p class="text-sm text-muted-foreground">Tiempo promedio</p>
+                                    <p class="text-2xl font-bold text-foreground" data-bind="stats.avgTime">18min</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </main>
+            <!-- @END_COMPONENT: MainContent -->
+        </div>
+    </div>
+    <!-- @END_COMPONENT: AppLayout -->
+
+    <!-- Mobile Navigation Overlay -->
+    <div class="fixed inset-0 bg-black/50 z-50 hidden lg:hidden" data-overlay="sidebar">
+        <div class="fixed left-0 top-0 h-full w-64 bg-card border-r border-border">
+            <!-- Mobile sidebar content (same as desktop) -->
+        </div>
+    </div>
+
+    <script>
+        // TODO: Implement user authentication with Replit Auth
+        // TODO: Connect to PostgreSQL database for appointment management
+        // TODO: Implement real-time notifications system
+        // TODO: Add WebSocket connection for live queue updates
+        // TODO: Implement role-based access control
+        // TODO: Add form validation and error handling
+        
+        (function() {
+            // Mock role switching functionality
+            const roleSelect = document.querySelector('select[data-event="change:switchRole"]');
+            const navigationSections = document.querySelectorAll('[data-role]');
+            const viewSections = document.querySelectorAll('[data-role-view]');
+            
+            function switchRole(role) {
+                // Hide all navigation sections
+                navigationSections.forEach(section => {
+                    section.classList.add('hidden');
+                });
+                
+                // Hide all view sections
+                viewSections.forEach(section => {
+                    section.classList.add('hidden');
+                });
+                
+                // Show selected role navigation and view
+                const selectedNav = document.querySelector(`[data-role="${role}"]`);
+                const selectedView = document.querySelector(`[data-role-view="${role}"]`);
+                
+                if (selectedNav) selectedNav.classList.remove('hidden');
+                if (selectedView) selectedView.classList.remove('hidden');
+                
+                // Update page title
+                const titles = {
+                    patient: 'Panel de Paciente',
+                    admin: 'Panel de Administración', 
+                    doctor: 'Panel Médico'
+                };
+                document.querySelector('h2').textContent = titles[role] || 'Panel de Usuario';
+            }
+            
+            if (roleSelect) {
+                roleSelect.addEventListener('change', (e) => {
+                    switchRole(e.target.value);
+                });
+            }
+            
+            // Initialize with patient view
+            switchRole('patient');
+            
+            // Mock time updates
+            function updateCurrentTime() {
+                const timeElement = document.querySelector('[data-bind="currentTime"]');
+                if (timeElement) {
+                    const now = new Date();
+                    timeElement.textContent = now.toLocaleTimeString('es-ES', { 
+                        hour: '2-digit', 
+                        minute: '2-digit' 
+                    });
+                }
+            }
+            
+            setInterval(updateCurrentTime, 1000);
+            updateCurrentTime();
+            
+            // Mock queue position updates
+            let queuePosition = 3;
+            function updateQueuePosition() {
+                const positionElement = document.querySelector('[data-bind="appointment.queuePosition"]');
+                const waitTimeElement = document.querySelector('[data-bind="appointment.estimatedWait"]');
+                
+                if (positionElement && Math.random() < 0.3) {
+                    queuePosition = Math.max(1, queuePosition - 1);
+                    positionElement.textContent = `${queuePosition}º en cola`;
+                    
+                    if (waitTimeElement) {
+                        const estimatedTime = queuePosition * 15;
+                        waitTimeElement.textContent = `~${estimatedTime} min`;
+                    }
+                }
+            }
+            
+            setInterval(updateQueuePosition, 30000); // Update every 30 seconds
+        })();
+    </script>
+</body>
+</html>
